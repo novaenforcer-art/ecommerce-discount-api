@@ -1,36 +1,265 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# E-Commerce Discount API
 
-## Getting Started
+A Next.js-based e-commerce backend API with an intelligent discount system that rewards customers every 5th order with a 5% discount code.
 
-First, run the development server:
+## Features
 
+- 🛒 **Cart Management**: Add, update, remove items from cart
+- 💳 **Checkout System**: Process orders with discount code validation
+- 🎁 **Automatic Rewards**: Every 5th order generates a 5% discount code
+- 📊 **Admin Dashboard**: Track sales, discounts, and revenue
+- ✅ **Fully Tested**: Comprehensive unit tests for business logic
+
+## Tech Stack
+
+- **Framework**: Next.js 14+ (App Router)
+- **Language**: TypeScript
+- **Storage**: In-memory (Map & Arrays)
+- **Testing**: Jest + React Testing Library
+- **API**: RESTful endpoints
+
+## Setup Instructions
+
+### Prerequisites
+- Node.js 18+ 
+- npm or yarn
+
+### Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <your-repo-url>
+cd ecommerce-discount-api
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Run development server:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Open [http://localhost:3000](http://localhost:3000)
 
-## Learn More
+### Running Tests
+```bash
+npm test
+```
 
-To learn more about Next.js, take a look at the following resources:
+## API Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Cart APIs
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+#### 1. Add Item to Cart
+**POST** `/api/cart/add`
 
-## Deploy on Vercel
+Request:
+```json
+{
+  "cartId": "optional-cart-id",
+  "productId": "p1",
+  "quantity": 2
+}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Response:
+```json
+{
+  "success": true,
+  "cart": {
+    "id": "cart-uuid",
+    "items": [...],
+    "createdAt": "2026-02-05T10:00:00.000Z"
+  },
+  "total": 1999.98
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+#### 2. Get Cart
+**GET** `/api/cart/{cartId}`
+
+Response:
+```json
+{
+  "success": true,
+  "cart": {...},
+  "total": 2089.97
+}
+```
+
+#### 3. Remove Item from Cart
+**DELETE** `/api/cart/remove`
+
+Request:
+```json
+{
+  "cartId": "cart-uuid",
+  "productId": "p1"
+}
+```
+
+#### 4. Update Item Quantity
+**PUT** `/api/cart/update`
+
+Request:
+```json
+{
+  "cartId": "cart-uuid",
+  "productId": "p1",
+  "quantity": 5
+}
+```
+
+### Checkout API
+
+#### Process Order
+**POST** `/api/checkout`
+
+Request:
+```json
+{
+  "cartId": "cart-uuid",
+  "discountCode": "DISCOUNT-ABC12345"
+}
+```
+
+Response (Regular Order):
+```json
+{
+  "success": true,
+  "order": {
+    "id": "order-uuid",
+    "subtotal": 1999.98,
+    "discount": 99.99,
+    "total": 1899.99,
+    "discountCode": "DISCOUNT-ABC12345"
+  },
+  "message": "Order placed successfully"
+}
+```
+
+Response (Every 5th Order):
+```json
+{
+  "success": true,
+  "order": {...},
+  "message": "Order placed successfully",
+  "reward": {
+    "message": "Congratulations! You've earned a 5% discount code for your next order!",
+    "discountCode": "DISCOUNT-XYZ67890"
+  }
+}
+```
+
+### Admin APIs
+
+#### 1. Get Statistics
+**GET** `/api/admin/stats`
+
+Response:
+```json
+{
+  "success": true,
+  "stats": {
+    "totalItemsPurchased": 150,
+    "totalRevenue": 12499.50,
+    "totalDiscountCodes": 10,
+    "totalDiscountsGiven": 624.98
+  },
+  "discountCodes": [...],
+  "orders": [...]
+}
+```
+
+#### 2. Generate Discount Code
+**POST** `/api/admin/generate-discount`
+
+Response:
+```json
+{
+  "success": true,
+  "discountCode": {
+    "code": "DISCOUNT-ABC12345",
+    "percentage": 5,
+    "isUsed": false,
+    "createdAt": "2026-02-05T10:00:00.000Z"
+  },
+  "message": "Discount code generated successfully"
+}
+```
+
+## Available Products
+
+| ID | Name | Price |
+|-----|------|-------|
+| p1 | Laptop | $1000.00 |
+| p2 | Mouse | $29.99 |
+| p3 | Keyboard | $79.99 |
+| p4 | Monitor | $299.99 |
+| p5 | Headphones | $149.99 |
+
+## Business Rules
+
+1. **Discount Generation**: Every 5th order automatically generates a 5% discount code
+2. **Discount Usage**: Each code can only be used once
+3. **Discount Application**: Applied at checkout, reduces total price by 5%
+4. **Cart Management**: Items can be added, updated, or removed before checkout
+
+## Project Structure
+```
+ecommerce-discount-api/
+├── app/
+│   ├── api/
+│   │   ├── cart/
+│   │   │   ├── add/route.ts
+│   │   │   ├── remove/route.ts
+│   │   │   ├── update/route.ts
+│   │   │   └── route.ts
+│   │   ├── checkout/route.ts
+│   │   └── admin/
+│   │       ├── stats/route.ts
+│   │       └── generate-discount/route.ts
+├── lib/
+│   ├── types/index.ts
+│   ├── store/data.ts
+│   └── services/
+│       ├── cartService.ts
+│       ├── discountService.ts
+│       ├── orderService.ts
+│       └── adminService.ts
+├── __tests__/
+│   └── services/
+│       ├── cartService.test.ts
+│       └── discountService.test.ts
+├── DECISIONS.md
+└── README.md
+```
+
+## Testing
+
+Run the test suite:
+```bash
+npm test
+```
+
+Watch mode:
+```bash
+npm run test:watch
+```
+
+## Future Enhancements
+
+- [ ] Add persistent database (PostgreSQL/MongoDB)
+- [ ] Implement user authentication
+- [ ] Add product inventory management
+- [ ] Create frontend UI
+- [ ] Add payment gateway integration
+- [ ] Implement order history per user
+- [ ] Add email notifications for discount codes
+
+## License
+
+MIT
